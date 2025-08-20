@@ -1,37 +1,79 @@
-# ESP32_CST328驱动
+# CST328 触摸芯片驱动
 
-#### 介绍
-ESP32_CST328驱动
+这是一个用于 CST328 电容式触摸芯片的 ESP-IDF 驱动程序。
 
-#### 软件架构
-软件架构说明
+## 功能特性
 
+- 初始化 CST328 触摸芯片
+- 读取触摸数据（手指状态、坐标、压力值）
 
-#### 安装教程
+## API 说明
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+### 数据结构
 
-#### 使用说明
+```c
+typedef struct {
+    bool State;       // 手指状态（按下/抬起）
+    uint16_t X;       // X轴坐标
+    uint16_t Y;       // Y轴坐标
+    uint8_t Pressure; // 手指压力
+} CST328_Data_Struct;
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+typedef struct {
+    gpio_num_t tp_scl; // SCL管脚
+    gpio_num_t tp_sda; // SDA管脚
+    gpio_num_t tp_rst; // 复位管脚
+    gpio_num_t tp_int; // 中断管脚
+    uint32_t fre;      // I2C频率
+} CST328_cfg_t;
+```
 
-#### 参与贡献
+### 函数接口
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
+#### 初始化函数
 
+```c
+esp_err_t CST328_Init(CST328_cfg_t *CST328_cfg);
+```
 
-#### 特技
+初始化 CST328 触摸芯片，包括 I2C 总线、硬件复位和软件初始化。
 
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+#### 读取数据函数
+
+```c
+esp_err_t CST328_Read(CST328_Data_Struct *CST328_Data);
+```
+
+从 CST328 读取触摸数据，包括手指状态、坐标和压力值。
+
+## 使用示例
+
+```c
+#include "CST328.h"
+
+// 配置结构体
+CST328_cfg_t cfg = {
+    .tp_scl = GPIO_NUM_19,
+    .tp_sda = GPIO_NUM_18,
+    .tp_rst = GPIO_NUM_17,
+    .tp_int = GPIO_NUM_16,
+    .fre = 400000
+};
+
+// 初始化
+if (CST328_Init(&cfg) != ESP_OK) {
+    printf("CST328 initialization failed\n");
+}
+
+// 数据结构
+CST328_Data_Struct data;
+
+// 读取数据
+if (CST328_Read(&data) == ESP_OK) {
+    if (data.State) {
+        printf("Touch at X: %d, Y: %d, Pressure: %d\n", data.X, data.Y, data.Pressure);
+    } else {
+        printf("No touch detected\n");
+    }
+}
+```

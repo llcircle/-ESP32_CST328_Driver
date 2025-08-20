@@ -1,36 +1,79 @@
-# ESP32_CST328驱动
+# CST328 Touch Chip Driver
 
-#### Description
-ESP32_CST328驱动
+This is an ESP-IDF driver for the CST328 capacitive touch chip.
 
-#### Software Architecture
-Software architecture description
+## Features
 
-#### Installation
+- Initialize the CST328 touch chip
+- Read touch data (finger state, coordinates, pressure value)
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+## API Description
 
-#### Instructions
+### Data Structures
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+```c
+typedef struct {
+    bool State;       // Finger state (pressed/released)
+    uint16_t X;       // X-axis coordinate
+    uint16_t Y;       // Y-axis coordinate
+    uint8_t Pressure; // Finger pressure
+} CST328_Data_Struct;
 
-#### Contribution
+typedef struct {
+    gpio_num_t tp_scl; // SCL pin
+    gpio_num_t tp_sda; // SDA pin
+    gpio_num_t tp_rst; // Reset pin
+    gpio_num_t tp_int; // Interrupt pin
+    uint32_t fre;      // I2C frequency
+} CST328_cfg_t;
+```
 
-1.  Fork the repository
-2.  Create Feat_xxx branch
-3.  Commit your code
-4.  Create Pull Request
+### Function Interfaces
 
+#### Initialization Function
 
-#### Gitee Feature
+```c
+esp_err_t CST328_Init(CST328_cfg_t *CST328_cfg);
+```
 
-1.  You can use Readme\_XXX.md to support different languages, such as Readme\_en.md, Readme\_zh.md
-2.  Gitee blog [blog.gitee.com](https://blog.gitee.com)
-3.  Explore open source project [https://gitee.com/explore](https://gitee.com/explore)
-4.  The most valuable open source project [GVP](https://gitee.com/gvp)
-5.  The manual of Gitee [https://gitee.com/help](https://gitee.com/help)
-6.  The most popular members  [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+Initializes the CST328 touch chip, including I2C bus, hardware reset, and software initialization.
+
+#### Data Reading Function
+
+```c
+esp_err_t CST328_Read(CST328_Data_Struct *CST328_Data);
+```
+
+Reads touch data from the CST328, including finger state, coordinates, and pressure value.
+
+## Usage Example
+
+```c
+#include "CST328.h"
+
+// Configuration structure
+CST328_cfg_t cfg = {
+    .tp_scl = GPIO_NUM_19,
+    .tp_sda = GPIO_NUM_18,
+    .tp_rst = GPIO_NUM_17,
+    .tp_int = GPIO_NUM_16,
+    .fre = 400000
+};
+
+// Initialization
+if (CST328_Init(&cfg) != ESP_OK) {
+    printf("CST328 initialization failed\n");
+}
+
+// Data structure
+CST328_Data_Struct data;
+
+// Reading data
+if (CST328_Read(&data) == ESP_OK) {
+    if (data.State) {
+        printf("Touch at X: %d, Y: %d, Pressure: %d\n", data.X, data.Y, data.Pressure);
+    } else {
+        printf("No touch detected\n");
+    }
+}
+```

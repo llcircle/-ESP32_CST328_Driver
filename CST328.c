@@ -43,20 +43,27 @@ static esp_err_t CST328_RST(CST328_cfg_t *CST328_cfg)
     ESP_LOGI(TAG, "Hardware initialization / 硬件初始化");
     vTaskDelay(pdMS_TO_TICKS(50));
 
-    // 端口初始化 / Port initialization
-    esp_err_t err;
-
-    err = gpio_set_direction(CST328_cfg->tp_int, GPIO_MODE_OUTPUT_OD);
+    gpio_config_t io_conf = {
+        .intr_type = GPIO_INTR_DISABLE,
+        .mode = GPIO_MODE_OUTPUT_OD,
+        .pin_bit_mask = (1ULL << CST328_cfg->tp_int),
+        .pull_down_en = 0,
+        .pull_up_en = 0
+    };
+    err = gpio_config(&io_conf);
     if (err != ESP_OK)
     {
-        ESP_LOGE(TAG, "Failed to set INT pin direction / 设置INT引脚方向失败");
+        ESP_LOGE(TAG, "Failed to configure INT pin / 配置INT引脚失败");
         return err;
     }
 
-    err = gpio_set_direction(CST328_cfg->tp_rst, GPIO_MODE_OUTPUT);
+    io_conf.mode = GPIO_MODE_OUTPUT;
+    io_conf.pin_bit_mask = (1ULL << CST328_cfg->tp_rst);
+    err = gpio_config(&io_conf);
     if (err != ESP_OK)
     {
-        ESP_LOGE(TAG, "Failed to set RST pin direction / 设置RST引脚方向失败");
+        ESP_LOGE(TAG, "Failed to configure RST pin / 配置RST引脚失败");
+GE(TAG, "Failed to set RST pin direction / 设置RST引脚方向失败");
         return err;
     }
 
